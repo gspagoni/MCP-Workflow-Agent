@@ -1,0 +1,22 @@
+{
+    "IsEncrypted": false,
+    "Host": {
+        "LocalHttpPort": 7071,
+        "CORS": "*"
+    },
+    "Values": {
+        "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+        "AzureWebJobsDashboard": "",
+        "FUNCTIONS_WORKER_RUNTIME": "node",
+        "BAAS_LOG_LEVEL": "INFO",
+        "BAAS_QUEUE_NAME": "default",
+        "BAAS_STORAGE_SOURCE_NAME": "default",
+        "BAAS_TRIGGER_STORAGE_KEY": "default/{filename}",
+        "BAAS_TRIGGER_SCHEDULE_SOURCE_NAME": "scheduledHandler",
+        "BAAS_TRIGGER_SCHEDULE_CRON": "0 * * * * *",
+        "BAAS_OAUTH2_SERVICE_ACCOUNT": "",
+        "BAAS_AUTHORIZATION_HEADER": "",
+        "BAAS_SERVICE_NAME": "mcp-server-gs",
+        "AzureWebJobs.RestHandler.Disabled": false
+    }
+}

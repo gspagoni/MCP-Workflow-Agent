@@ -1,0 +1,1134 @@
+{
+	"$id": "https://baas.api.infor.com/manifest.schema.json",
+	"$schema": "https://json-schema.org/draft-07/schema#",
+	"title": "Manifest",
+	"version": "1.0.2",
+	"description": "API BaaS Manifest Definition",
+	"type": "object",
+	"defaultSnippets": [
+		{
+			"label": "Add Manifest Base",
+			"description": "Add the base of the service manifest",
+			"body": {
+				"name": "$1",
+				"description": "$2",
+				"groupId": "$3"
+			}
+		}
+	],
+	"properties": {
+		"name": {
+			"$ref": "#/definitions/serviceName-schema",
+			"markdownDescription": "The unique name of the service."
+		},
+		"displayName": {
+			"$ref": "#/definitions/displayName-schema",
+			"markdownDescription": "The display name of the service."
+		},
+		"description": {
+			"type": "string",
+			"description": "Brief description of the service purpose and functionality"
+		},
+		"id": {
+			"$ref": "#/definitions/guid-schema",
+			"description": "Unique deployment identifier automatically generated on first deployment"
+		},
+		"version": {
+			"$ref": "#/definitions/version-schema",
+			"description": "Service version in semantic versioning format (e.g., 1.0.0)"
+		},
+		"dateCreated": {
+			"$ref": "#/definitions/isoDate-schema",
+			"description": "The timestamp when the service was created"
+		},
+		"runtime": {
+			"type": "string",
+			"description": "The runtime platform for the service",
+			"enum": [
+				"java",
+				"nodejs"
+			]
+		},
+		"groupId": {
+			"$ref": "#/definitions/groupId-schema",
+			"description": "Java package namespace for service implementation (Java runtime only)"
+		},
+		"frameworkVersion": {
+			"$ref": "#/definitions/version-schema",
+			"description": "The minimum required version of BaaS framework libraries"
+		},
+		"manifestVersion": {
+			"$ref": "#/definitions/version-schema",
+			"description": "The version of the BaaS manifest scheme defining content and structure"
+		},
+		"services": {
+			"type": "object",
+			"description": "BaaS framework features enabled for this service",
+			"defaultSnippets": [
+				{
+					"label": "Add Feature Flag",
+					"description": "Enable the BaaS framework feature if used by the service",
+					"body": {}
+				}
+			],
+			"properties": {
+				"storage": {
+					"$ref": "#/definitions/feature-flag-schema"
+				},
+				"queue": {
+					"$ref": "#/definitions/feature-flag-schema"
+				},
+				"api": {
+					"$ref": "#/definitions/feature-api-schema"
+				},
+				"keyvaluestore": {
+					"$ref": "#/definitions/feature-flag-schema"
+				},
+				"cassandra": {
+					"$ref": "#/definitions/feature-flag-schema"
+				},
+				"ion": {
+					"$ref": "#/definitions/feature-flag-schema"
+				}
+			}
+		},
+		"restHandler": {
+			"type": [
+				"object",
+				"null"
+			],
+			"description": "REST API handler configuration for HTTP endpoint access",
+			"defaultSnippets": [
+				{
+					"label": "Add REST Handler",
+					"description": "Add a new REST handler section",
+					"body": {
+						"suite": "^$1",
+						"openApiDefinitions": "^$2",
+						"handler": "^$3",
+						"binaryContentTypes": "^$4",
+						"enabled": "^$5"
+					}
+				}
+			],
+			"properties": {
+				"suite": {
+					"$ref": "#/definitions/suite-schema"
+				},
+				"openApiDefinitions": {
+					"type": "array",
+					"description": "Add a section for declaring OpenAPI files",
+					"defaultSnippets": [
+						{
+							"label": "Add OpenAPI reference",
+							"description": "Add an OpenAPI(s) definition section",
+							"body": [
+								"^$0"
+							]
+						}
+					],
+					"items": {
+						"type": "object",
+						"description": "Add an OpenAPI definition reference",
+						"defaultSnippets": [
+							{
+								"label": "Add OpenAPI reference",
+								"description": "Add an OpenAPI definition reference",
+								"body": {
+									"name": "$1",
+									"filename": "$2",
+									"package": "$3",
+									"importMappings": "^$4"
+								}
+							}
+						],
+						"properties": {
+							"name": {
+								"type": "string",
+								"description": "OpenAPI name"
+							},
+							"filename": {
+								"type": "string",
+								"description": "OpenAPI relative filepath"
+							},
+							"package": {
+								"$ref": "#/definitions/packageName-schema"
+							},
+							"importMappings": {
+								"$ref": "#/definitions/mapString-schema",
+								"defaultSnippets": [
+									{
+										"label": "Add a set of name/value pairs",
+										"description": "Create a new Map<string,string>",
+										"body": {
+											"$1": "$2"
+										}
+									}
+								]
+							}
+						}
+					}
+				},
+				"handler": {
+					"$ref": "#/definitions/handler-rest-schema"
+				},
+				"binaryContentTypes": {
+					"$ref": "#/definitions/binaryContentTypes-schema"
+				},
+				"policies": {
+					"$ref": "#/definitions/policies-schema"
+				},
+				"enabled": {
+					"$ref": "#/definitions/handlerEnabled-schema"
+				}
+			}
+		},
+		"scheduledHandler": {
+			"type": [
+				"object",
+				"null"
+			],
+			"description": "Scheduled handler configuration for time-based execution using CRON expressions",
+			"defaultSnippets": [
+				{
+					"label": "Add Scheduled handler",
+					"description": "Add a scheduled handler definition section",
+					"body": {
+						"rule": "$1",
+						"type": "$2",
+						"package": "$3",
+						"handler": "^$4",
+						"enabled": "^$5"
+					}
+				}
+			],
+			"properties": {
+				"rule": {
+					"type": "string",
+					"description": "CRON expression defining when the service executes (e.g., '0 0 12 * * ?')"
+				},
+				"package": {
+					"$ref": "#/definitions/packageName-schema"
+				},
+				"handler": {
+					"$ref": "#/definitions/handler-schema"
+				},
+				"enabled": {
+					"$ref": "#/definitions/handlerEnabled-schema"
+				}
+			}
+		},
+		"queueHandler": {
+			"type": [
+				"object",
+				"null"
+			],
+			"description": "Queue handler configuration for message-driven execution",
+			"defaultSnippets": [
+				{
+					"label": "Add Queue Handler",
+					"description": "Add a Queue handler definition section",
+					"body": {
+						"queue": "$1",
+						"package": "$2",
+						"handler": "^$3",
+						"enabled": "^$4"
+					}
+				}
+			],
+			"properties": {
+				"queue": {
+					"type": "string",
+					"description": "Name of the message queue to monitor for incoming messages"
+				},
+				"package": {
+					"$ref": "#/definitions/packageName-schema"
+				},
+				"handler": {
+					"$ref": "#/definitions/handler-schema"
+				},
+				"enabled": {
+					"$ref": "#/definitions/handlerEnabled-schema"
+				}
+			}
+		},
+		"storageHandler": {
+			"type": [
+				"object",
+				"null"
+			],
+			"description": "Storage handler configuration for blob storage event-driven execution",
+			"defaultSnippets": [
+				{
+					"label": "Add Storage Handler",
+					"description": "A a storage handler definition section",
+					"body": {
+						"prefix": "$1",
+						"suffix": "$2",
+						"package": "$3",
+						"handler": "^$4",
+						"enabled": "^$5",
+						"actions": "^$6"
+					}
+				}
+			],
+			"properties": {
+				"prefix": {
+					"type": "string",
+					"description": "Blob name prefix filter for triggering storage events"
+				},
+				"suffix": {
+					"type": "string",
+					"description": "Blob name suffix filter for triggering storage events (e.g., '.json')"
+				},
+				"package": {
+					"$ref": "#/definitions/packageName-schema"
+				},
+				"handler": {
+					"$ref": "#/definitions/handler-schema"
+				},
+				"enabled": {
+					"$ref": "#/definitions/handlerEnabled-schema"
+				},
+				"actions": {
+					"type": "array",
+					"description": "Add a trigger action definition section",
+					"defaultSnippets": [
+						{
+							"label": "Add Actions",
+							"description": "Add a trigger action definition section",
+							"body": [
+								"^$0"
+							]
+						}
+					],
+					"items": {
+						"type": "string",
+						"description": "Action trigger event",
+						"enum": [
+							"create",
+							"delete"
+						]
+					}
+				},
+				"type": {
+					"type": "string",
+					"description": "Type of storage (lifespan)",
+					"enum": [
+						"standard",
+						"temporary"
+					]
+				}
+			}
+		},
+		"graphqlHandler": {
+			"type": [
+				"object",
+				"null"
+			],
+			"description": "GraphQL handler configuration for GraphQL API endpoint access",
+			"defaultSnippets": [
+				{
+					"label": "Add GraphQL Handler",
+					"description": "Add a new GraphQL handler section",
+					"body": {
+						"enabled": "^$1",
+						"authentication": "^$2"
+					}
+				}
+			],
+			"properties": {
+				"enabled": {
+					"$ref": "#/definitions/handlerEnabled-schema"
+				},
+				"authentication": {
+					"type": "string",
+					"description": "Authentication method for GraphQL endpoint access",
+					"enum": [
+						"oauth2",
+						"anonymous"
+					]
+				}
+			}
+		},
+		"ionConnectorHandler": {
+			"type": [
+				"object",
+				"null"
+			],
+			"description": "ION Connector handler configuration for integration platform event-driven execution",
+			"defaultSnippets": [
+				{
+					"label": "Add ION Connector Handler",
+					"description": "Add a new ION Connector handler section",
+					"body": {
+						"enabled": "^$1",
+						"icon": "^$2",
+						"documents": "^$3"
+					}
+				}
+			],
+			"properties": {
+				"enabled": {
+					"$ref": "#/definitions/handlerEnabled-schema"
+				},
+				"icon": {
+					"type": "string",
+					"description": "Base64 encoded PNG Icon for the ION Connector"
+				},
+				"documents": {
+					"type": "array",
+					"description": "List of ION Connector documents",
+					"items": {
+						"type": "object",
+						"description": "ION Connector document configuration",
+						"properties": {
+							"name": {
+								"type": "string",
+								"description": "Document name"
+							},
+							"type": {
+								"type": "string",
+								"description": "Document type (ANY, BOD, JSON, DSV, etc.)"
+							},
+							"subType": {
+								"type": ["string", "null"],
+								"description": "Document subtype (e.g., Conventional for JSON, CSV for DSV)"
+							},
+							"retrieve": {
+								"type": "boolean",
+								"description": "Whether the document can be retrieved"
+							},
+							"send": {
+								"type": "boolean",
+								"description": "Whether the document can be sent"
+							}
+						},
+						"required": ["name", "type", "retrieve", "send"]
+					}
+				}
+			}
+		},
+		"eoHandler": {
+			"type": [
+				"object",
+				"null"
+			],
+			"description": "Add an Enterprise Orchestrator handler to the service so it can participate in an API flow",
+			"defaultSnippets": [
+				{
+					"label": "Add Enterprise Orchestrator Handler",
+					"description": "Add a new Enterprise Orchestrator handler section",
+					"body": {
+						"enabled": "^$1",
+						"inputVariables": "^$2",
+						"outputVariables": "^$3"
+					}
+				}
+			],
+			"properties": {
+				"enabled": {
+					"$ref": "#/definitions/handlerEnabled-schema"
+				},
+				"inputVariables": {
+					"type": "array",
+					"description": "Declaration of input variables to the EO handler",
+					"items": {
+						"type": "object",
+						"description": "EO handler Input variable",
+						"defaultSnippets": [
+							{
+								"label": "Add input variable declaration",
+								"body": {
+									"name": "$1",
+									"dataType": "$2"
+								}
+							}
+						],
+						"properties": {
+							"name": {
+								"$ref": "#/definitions/eoVariableName-schema",
+								"description": "The name of the input variable"
+							},
+							"dataType": {
+								"$ref": "#/definitions/eoVariableType-schema",
+								"description": "The type of the input variable"
+							}
+						}
+					}
+				},
+				"outputVariables": {
+					"type": "array",
+					"description": "Declaration of output variables from the EO handler",
+					"items": {
+						"type": "object",
+						"description": "EO handler Output variable",
+						"defaultSnippets": [
+							{
+								"label": "Add output variable declaration",
+								"body": {
+									"name": "$1",
+									"dataType": "$2"
+								}
+							}
+						],
+						"properties": {
+							"name": {
+								"$ref": "#/definitions/eoVariableName-schema",
+								"description": "The name of the output variable"
+							},
+							"dataType": {
+								"$ref": "#/definitions/eoVariableType-schema",
+								"description": "The type of the output variable"
+							}
+						}
+					}
+				}
+			}
+		},
+		"database": {
+			"type": "array",
+			"description": "Define a service database",
+			"defaultSnippets": [
+				{
+					"label": "Add Database",
+					"description": "Add a Database definition section",
+					"body": [
+						"^$0"
+					]
+				}
+			],
+			"items": {
+				"type": "object",
+				"description": "Table definition",
+				"defaultSnippets": [
+					{
+						"label": "Add Table",
+						"description": "Add a table definition section",
+						"body": {
+							"name": "$1",
+							"partitionKeyColumns": [
+								"^$2"
+							],
+							"clusteringKeyColumns": [
+								"^$3"
+							],
+							"columns": [
+								"^$4"
+							]
+						}
+					}
+				],
+				"properties": {
+					"name": {
+						"type": "string",
+						"description": "Name of table. Use lowercase characters and underscore."
+					},
+					"clusteringKeyColumns": {
+						"type": "array",
+						"description": "Zero or more columns that determine how the table data is sorted",
+						"items": {
+							"type": "object",
+							"description": "Reference an existing column and sort by ascending or descending",
+							"defaultSnippets": [
+								{
+									"label": "Add clustering key column",
+									"body": {
+										"column": {
+											"name": "$1",
+											"type": "$2"
+										},
+										"order": "$3"
+									}
+								}
+							],
+							"$ref": "#/definitions/clustering-key-column-schema"
+						}
+					},
+					"partitionKeyColumns": {
+						"type": "array",
+						"description": "One or more unique identifier columns",
+						"items": {
+							"type": "object",
+							"description": "One or more unique identifier columns",
+							"defaultSnippets": [
+								{
+									"label": "Add partition key column",
+									"body": {
+										"name": "$1",
+										"type": "$2"
+									}
+								}
+							],
+							"$ref": "#/definitions/column-schema"
+						}
+					},
+					"columns": {
+						"type": "array",
+						"description": "Zero or more regular columns",
+						"items": {
+							"$ref": "#/definitions/column-schema",
+							"defaultSnippets": [
+								{
+									"label": "Add column",
+									"body": {
+										"name": "$1",
+										"type": "$2"
+									}
+								}
+							]
+						}
+					}
+				}
+			}
+		},
+		"configuration": {
+			"type": [
+				"array",
+				"null"
+			],
+			"description": "Add description",
+			"defaultSnippets": [
+				{
+					"label": "Add Configuration item",
+					"description": "Add a new Configuration definition section",
+					"body": [
+						"^$0"
+					]
+				}
+			],
+			"items": {
+				"type": "object",
+				"description": "Add a new Configuration definition section",
+				"defaultSnippets": [
+					{
+						"label": "Add Configuration section",
+						"description": "Add a new Configuration definition section",
+						"body": {
+							"name": "$1",
+							"value": "$2",
+							"hidden": "^$3",
+							"type": "^$4"
+						}
+					}
+				],
+				"properties": {
+					"name": {
+						"type": "string",
+						"description": "Name of the configuration item"
+					},
+					"value": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "Value of the configuration item"
+					},
+					"hidden": {
+						"type": "boolean",
+						"description": "Visibility of the configuration item"
+					},
+					"type": {
+						"type": "string",
+						"description": "Type of configuration a variable or from a file",
+						"enum": [
+							"variable",
+							"file"
+						]
+					}
+				}
+			}
+		}
+	},
+	"required": [
+		"name",
+		"runtime",
+		"groupId"
+	],
+	"definitions": {
+		"feature-flag-schema": {
+			"type": "object",
+			"additionalProperties": false,
+			"defaultSnippets": [
+				{
+					"label": "Add feature Enable/Disable flag",
+					"description": "Enable if feature is used by the service",
+					"body": {
+						"enabled": "^$1"
+					}
+				}
+			],
+			"properties": {
+				"enabled": {
+					"$ref": "#/definitions/handlerEnabled-schema"
+				}
+			}
+		},
+		"feature-api-schema": {
+			"type": "object",
+			"additionalProperties": false,
+			"defaultSnippets": [
+				{
+					"label": "Add API feature definition",
+					"description": "Enable if feature is used by the service and declare API suites for outgoing calls",
+					"body": {
+						"enabled": "^$1",
+						"suites": "^$2"
+					}
+				}
+			],
+			"properties": {
+				"enabled": {
+					"$ref": "#/definitions/handlerEnabled-schema"
+				},
+				"suites": {
+					"$ref": "#/definitions/suites-context-array-schema"
+				}
+			}
+		},
+		"handler-rest-schema": {
+			"type": "object",
+			"description": "Set resource boundaries for executing REST service request",
+			"additionalProperties": false,
+			"defaultSnippets": [
+				{
+					"label": "New REST handler",
+					"description": "Add a Handler section to define the REST service trigger",
+					"body": {
+						"concurrency": "^$1",
+						"timeout": "^$2",
+						"size": "^$3"
+					}
+				}
+			],
+			"properties": {
+				"concurrency": {
+					"type": "integer",
+					"minimum": 1,
+					"description": "Set maximum no of concurrent running instances",
+					"default": 2
+				},
+				"timeout": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 55,
+					"default": 20,
+					"description": "Set maximum time limit when executing service request (s)"
+				},
+				"size": {
+					"type": "integer",
+					"minimum": 128,
+					"maximum": 1024,
+					"default": 512,
+					"description": "Set maximum memory limit when executing service request (MB)"
+				}
+			}
+		},
+		"handler-schema": {
+			"type": "object",
+			"description": "Set resource boundaries for executing service request",
+			"additionalProperties": false,
+			"defaultSnippets": [
+				{
+					"label": "New handler",
+					"description": "Add a Handler section to define the service triggers",
+					"body": {
+						"concurrency": "^$1",
+						"timeout": "^$2",
+						"size": "^$3"
+					}
+				}
+			],
+			"properties": {
+				"concurrency": {
+					"type": "integer",
+					"minimum": 1,
+					"description": "Set maximum no of concurrent running instances",
+					"default": 2
+				},
+				"timeout": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 600,
+					"default": 20,
+					"description": "Set maximum time limit when executing service request (s)"
+				},
+				"size": {
+					"type": "integer",
+					"minimum": 128,
+					"maximum": 1024,
+					"default": 512,
+					"description": "Set maximum memory limit when executing service request (MB)"
+				}
+			}
+		},
+		"mapString-schema": {
+			"type": "object",
+			"description": "Map of key:value pairs of string values",
+			"additionalProperties": {
+				"type": "string"
+			},
+			"body": {
+				"$1": "$2"
+			}
+		},
+		"binaryContentTypes-schema": {
+			"type": "array",
+			"markdownDescription": "List of supported binary content types by the service. [See Media Type Specification](https://datatracker.ietf.org/doc/html/rfc6838)",
+			"items": {
+				"type": "string",
+				"enum": [
+					"application/octet-stream",
+					"application/zip",
+					"application/pdf",
+					"image/*",
+					"video/*",
+					"audio/*"
+				]
+			}
+		},
+		"policies-schema": {
+			"type": [
+				"object",
+				"null"
+			],
+			"description": "Set API Gateway endpoint policies",
+			"additionalProperties": false,
+			"defaultSnippets": [
+				{
+					"label": "New policies",
+					"description": "Add a Policies section to define API Gateway endpoint policies",
+					"body": {
+						"quota": "^$1",
+						"throttling": "^$2",
+						"cacheResponse": "^$3"
+					}
+				}
+			],
+			"properties": {
+				"quota": {
+					"$ref": "#/definitions/policies-quota-schema"
+				},
+				"throttling": {
+					"$ref": "#/definitions/policies-throttling-schema"
+				},
+				"cacheResponse": {
+					"$ref": "#/definitions/policies-cacheResponse-schema"
+				}
+			}
+		},
+		"policies-quota-schema": {
+			"type": "object",
+			"description": "Set API Gateway Quota endpoint policy",
+			"additionalProperties": false,
+			"defaultSnippets": [
+				{
+					"label": "New Quota policy",
+					"description": "Add a Quota policy",
+					"body": {
+						"userLevel": "^$1",
+						"interval": "^$2",
+						"timeUnit": "^$3",
+						"allow": "^$4"
+					}
+				}
+			],
+			"properties": {
+				"userLevel": {
+					"type": "boolean",
+					"default": false
+				},
+				"interval": {
+					"type": "integer",
+					"default": 60
+				},
+				"timeUnit": {
+					"type": "string",
+					"default": "second",
+					"enum": [
+						"day",
+						"hour",
+						"minute",
+						"second"
+					]
+				},
+				"allow": {
+					"type": "integer",
+					"default": 1000
+				}
+			}
+		},
+		"policies-throttling-schema": {
+			"type": "object",
+			"description": "Set API Gateway Throttling endpoint policy",
+			"additionalProperties": false,
+			"defaultSnippets": [
+				{
+					"label": "New Throttling policy",
+					"description": "Add a Throttling policy",
+					"body": {
+						"timePeriodInMilliseconds": "^$1",
+						"rateSmoothing.delayAfterCount": "^$2",
+						"rateSmoothing.delayFactorInMilliseconds": "^$3",
+						"spikeArrest.maxRequestsPerPeriod": "^$4"
+					}
+				}
+			],
+			"properties": {
+				"timePeriodInMilliseconds": {
+					"type": "integer",
+					"default": 60000
+				},
+				"rateSmoothing.delayAfterCount": {
+					"type": "integer",
+					"default": 1000
+				},
+				"rateSmoothing.delayFactorInMilliseconds": {
+					"type": "integer",
+					"default": 1000
+				},
+				"spikeArrest.maxRequestsPerPeriod": {
+					"type": "integer",
+					"default": 1000
+				}
+			}
+		},
+		"policies-cacheResponse-schema": {
+			"type": "object",
+			"description": "Set API Gateway CacheResponse endpoint policy",
+			"additionalProperties": false,
+			"defaultSnippets": [
+				{
+					"label": "New CacheResponse policy",
+					"description": "Add a CacheResponse policy",
+					"body": {
+						"userLevel": "^$1",
+						"cacheKey.prefix": "^$2",
+						"cacheKey.keyFragment": "^$3",
+						"cacheKey.keyFragment.ref": "^$4",
+						"expireSettings.timeoutInSeconds": "^$5"
+					}
+				}
+			],
+			"properties": {
+				"userLevel": {
+					"type": "boolean",
+					"default": false
+				},
+				"cacheKey.prefix": {
+					"type": "string",
+					"default": null
+				},
+				"cacheKey.keyFragment": {
+					"type": "string",
+					"default": null
+				},
+				"cacheKey.keyFragment.ref": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"expireSettings.timeoutInSeconds": {
+					"type": "integer",
+					"default": 3600
+				}
+			}
+		},
+		"groupId-schema": {
+			"type": [
+				"string",
+				"null"
+			],
+			"pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+[0-9a-z_]$"
+		},
+		"packageName-schema": {
+			"type": [
+				"string",
+				"null"
+			],
+			"pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+[0-9a-z_]$"
+		},
+		"version-schema": {
+			"type": "string",
+			"pattern": "^(\\d+\\.)?(\\d+\\.)?(\\d+)$"
+		},
+		"serviceName-schema": {
+			"type": "string",
+			"pattern": "^([a-zA-Z0-9-_]{1,20})$"
+		},
+		"displayName-schema": {
+			"type": "string",
+			"pattern": "^([\w ]{0,40})$"
+		},
+		"handlerName-schema": {
+			"type": "string",
+			"pattern": "^([^\\s]+)$"
+		},
+		"eoVariableName-schema": {
+			"type": "string",
+			"pattern": "^[a-zA-Z0-9~\\-_.]+$",
+			"minLength": 1,
+			"maxLength": 100
+		},
+		"eoVariableType-schema": {
+			"type": "string",
+			"enum": [
+				"string",
+				"boolean",
+				"integer",
+				"datetime"
+			]
+		},
+		"guid-schema": {
+			"type": "string",
+			"pattern": "^[{]?[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}[}]?$"
+		},
+		"isoDate-schema": {
+			"type": "string",
+			"pattern": "^(((2[0-9])[0-9]{2})-(0[1-9]|11|12)-(0[1-9]|[12][0-9]|3[0-1])T([01][0-9]|2[0-3]):([012345][0-9]):([012345][0-9]).([0-9]+)Z)$"
+		},
+		"handlerEnabled-schema": {
+			"type": "boolean",
+			"description": "Flag to control if the handler is enabled or not"
+		},
+		"column-schema": {
+			"type": "object",
+			"description": "Regular column properties",
+			"properties": {
+				"name": {
+					"type": "string",
+					"description": "Name of the column. Must start with character and may only contain alphanumeric lowercase characters and underscore."
+				},
+				"type": {
+					"type": "string",
+					"description": "Type of value",
+					"enum": [
+						"int",
+						"bigint",
+						"boolean",
+						"double",
+						"text",
+						"timestamp",
+						"uuid",
+						"list<bigint>",
+						"list<boolean>",
+						"list<double>",
+						"list<text>",
+						"list<timestamp>",
+						"list<uuid>",
+						"map<text, bigint>",
+						"map<text, boolean>",
+						"map<text, double>",
+						"map<text, text>",
+						"map<text, timestamp>",
+						"map<text, uuid>"
+					]
+				}
+			}
+		},
+		"clustering-key-column-schema": {
+			"type": "object",
+			"description": "clustering key column",
+			"properties": {
+				"column": {
+					"$ref": "#/definitions/column-schema"
+				},
+				"order": {
+					"type": "string",
+					"description": "Sorted order",
+					"enum": [
+						"ASC",
+						"DESC"
+					]
+				}
+			}
+		},
+		"suites-context-array-schema": {
+			"type": "array",
+			"description": "Declares the suite contexts used for outgoing API calls",
+			"additionalProperties": false,
+			"defaultSnippets": [
+				{
+					"label": "Add API suite section",
+					"description": "Add an API suite declaration section to enable outgoing API calls. Use the F1 command 'BaaS: Add API Suite to Manifest'",
+					"body": [
+						"^$0"
+					]
+				}
+			],
+			"items": {
+				"type": "object",
+				"description": "Declare the suite for an API call. Use the F1 command 'BaaS: Add API Suite to Manifest'",
+				"additionalProperties": false,
+				"defaultSnippets": [
+					{
+						"label": "Add API suite",
+						"description": "Add an API suite declaration. Use the F1 command 'BaaS: Add API Suite to Manifest'",
+						"body": {
+							"name": "$1",
+							"description": "$2",
+							"context": "$3"
+						}
+					}
+				],
+				"properties": {
+					"name": {
+						"type": "string",
+						"description": "The API suite name. Use the F1 command 'BaaS: Add API Suite to Manifest'"
+					},
+					"description": {
+						"type": "string",
+						"description": "The API suite description. Use the F1 command 'BaaS: Add API Suite to Manifest'"
+					},
+					"context": {
+						"type": "string",
+						"description": "The name of the API suite context. Use the F1 command 'BaaS: Add API Suite to Manifest'"
+					}
+				}
+			}
+		},
+		"suite-schema": {
+			"type": "object",
+			"description": "Declare your suite",
+			"properties": {
+				"name": {
+					"type": "string",
+					"description": "Display name",
+					"examples": [
+						"BaaS Services"
+					]
+				},
+				"description": {
+					"type": "string",
+					"description": "Description",
+					"examples": [
+						"Default suite for BaaS services"
+					]
+				},
+				"context": {
+					"type": "string",
+					"description": "context",
+					"examples": [
+						"baasservices"
+					]
+				}
+			},
+			"defaultSnippets": [
+				{
+					"label": "Add suite",
+					"description": "Set the API suite declaration.",
+					"body": {
+						"name": "$1",
+						"description": "$2",
+						"context": "$3"
+					}
+				}
+			],
+			"required": [
+				"name",
+				"context"
+			]
+		}
+	}
+}

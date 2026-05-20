@@ -1,0 +1,17 @@
+#
+.baas/
+lib/baas/
+baas-service.zip
+
+# nodejs
+node_modules/
+dist/
+
+# java
+target/
+
+# VSCode - plugins
+__azurite_*
+__blobstorage__*
+__queuestorage__*
+baas.env

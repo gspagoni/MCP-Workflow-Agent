@@ -1,0 +1,77 @@
+{
+    "name": "mcp-server-gs",
+    "displayName": "Mcp server for ION",
+    "description": "Mcp server for ION integration",
+    "id": "676a6dc6-90d0-4dc5-beab-9a3b5fe28921",
+    "version": "1.0.0",
+    "dateCreated": "2026-02-05T10:05:01.602295283Z",
+    "runtime": "nodejs",
+    "groupId": null,
+    "frameworkVersion": "2026.5.19823",
+    "manifestVersion": "1.0",
+    "services": {
+        "storage": {
+            "enabled": false
+        },
+        "queue": {
+            "enabled": false
+        },
+        "api": {
+            "enabled": true,
+            "suites": [
+                {
+                    "name": "Infor ION",
+                    "description": "Infor ION provides Integration Platform as a Service functionality for all Infor applications. REST based.",
+                    "context": "IONSERVICES"
+                }
+            ]
+        },
+        "keyvaluestore": {
+            "enabled": false
+        },
+        "cassandra": {
+            "enabled": false
+        }
+    },
+    "mcpHandler": {
+        "suite": {
+            "name": "BaaS MCP Services",
+            "description": "Default suite for BaaS MCP services.",
+            "context": "baasmcpservices"
+        },
+        "policies": null,
+        "enabled": true,
+        "endpoint": "mcp/server/api/v2/mcp"
+    },
+    "restHandler": {
+        "suite": {
+            "name": "BaaS Services",
+            "description": "Default suite for BaaS services.",
+            "context": "baasservices"
+        },
+        "openApiDefinitions": [],
+        "binaryContentTypes": [
+            "application/octet-stream",
+            "application/zip",
+            "application/pdf",
+            "image/*",
+            "video/*",
+            "audio/*"
+        ],
+        "policies": null,
+        "enabled": true,
+        "handler": {
+            "concurrency": 10,
+            "timeout": 20,
+            "size": 512
+        }
+    },
+    "scheduledHandler": null,
+    "queueHandler": null,
+    "storageHandler": null,
+    "graphqlHandler": null,
+    "eoHandler": null,
+    "database": [],
+    "openApiDefinitions": [],
+    "configuration": null
+}

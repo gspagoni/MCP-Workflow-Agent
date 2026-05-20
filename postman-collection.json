@@ -1,0 +1,52 @@
+{
+	"info": {
+		"name": "mcp-server-gs",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "mcp-server-gs",
+			"item": [
+				{
+					"name": "Local",
+					"item": []
+				},
+				{
+					"name": "Server",
+					"item": [],
+					"auth": {
+						"type": "bearer",
+						"bearer": [
+							{
+								"key": "token",
+								"value": "{{BAAS_IONAPI_ACCESS_TOKEN}}",
+								"type": "string"
+							}
+						]
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const accessKey = pm.globals.get('BAAS_ACCESS_KEY') ?? \"bN1-bbIieqxMXiLcWX_dEGhfsO3lPRmp\";",
+									"const port = pm.globals.get('BAAS_PORT') ?? \"50010\";",
+									"pm.sendRequest(`http://localhost:port/values?accesskey=accessKey`, function (error, response) {",
+									"    if (response.code == 200) {",
+									"        _.map(response.json(), (value, key) => {",
+									"            pm.variables.set(key, value);",
+									"        });",
+									"    } else {",
+									"        console.error(error ?? response.text());",
+									"    }",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

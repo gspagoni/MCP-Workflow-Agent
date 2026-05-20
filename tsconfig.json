@@ -1,0 +1,19 @@
+{
+	"compilerOptions": {
+		"emitDecoratorMetadata": true,
+		"experimentalDecorators": true,
+		"allowSyntheticDefaultImports": true,
+		"lib": [
+			"es2023"
+		],
+		"esModuleInterop": true,
+		"module": "node16",
+		"target": "ES2022",
+		"outDir": "dist",
+		"rootDir": "src",
+		"baseUrl": "./src",
+		"skipLibCheck": true,
+		"sourceMap": true,
+		"strict": false
+	}
+}

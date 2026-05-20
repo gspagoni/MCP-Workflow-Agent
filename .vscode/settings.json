@@ -1,0 +1,15 @@
+{
+	"azureFunctions.deploySubpath": ".",
+	"azureFunctions.postDeployTask": "npm install",
+	"azureFunctions.projectLanguage": "TypeScript",
+	"azureFunctions.projectRuntime": "~3",
+	"azureFunctions.preDeployTask": "npm prune",
+  	"json.schemas": [
+    {
+      "fileMatch": [
+        "/src/assets/baas-manifest.json"
+      ],
+      "url": "/.vscode/baas-manifest.schema.json"
+    }
+  ]
+}
