@@ -3,6 +3,7 @@ import { McpModule, McpTransportType } from "@rekog/mcp-nest";
 import { IonTool } from "./tools/ion.tool";
 import { ScriptTool } from "./tools/script.tool";
 import { ActivationPolicyTool } from "./tools/activation.policy.tool";
+import { IfsTool } from "./tools/ifs.tool";
 
 @Module({
   imports: [
@@ -23,6 +24,6 @@ import { ActivationPolicyTool } from "./tools/activation.policy.tool";
       },
     }),
   ],
-  providers: [IonTool,ScriptTool,ActivationPolicyTool],
+  providers: [IonTool,ScriptTool,ActivationPolicyTool,IfsTool],
 })
 export class BaasMcpModule {}

@@ -23,6 +23,11 @@
                     "name": "Infor ION",
                     "description": "Infor ION provides Integration Platform as a Service functionality for all Infor applications. REST based.",
                     "context": "IONSERVICES"
+                },
+                {
+                    "name": "IFS Service",
+                    "description": "IFS Service",
+                    "context": "ifsservice"
                 }
             ]
         },
